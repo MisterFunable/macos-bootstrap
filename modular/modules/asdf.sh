@@ -40,10 +40,17 @@ install_asdf_plugin() {
         fi
     done
 
-    # Set last version as global
-    local last_version="${versions[-1]}"
-    asdf global "$name" "$last_version" 2>/dev/null || true
-    echo "  ✓ Set $name global version to $last_version"
+    # Set first version (latest) as global if no global is set or if it's different
+    local latest_version="${versions[0]}"
+    local current_global
+    current_global=$(asdf current "$name" 2>/dev/null | awk '{print $2}' | head -1)
+
+    if [ -z "$current_global" ] || [ "$current_global" = "No" ] || [ "$current_global" != "$latest_version" ]; then
+        asdf global "$name" "$latest_version" 2>/dev/null || true
+        echo "  ✓ Set $name global version to $latest_version"
+    else
+        echo "  ✓ $name global version already set to $current_global"
+    fi
 }
 
 # Install Node.js

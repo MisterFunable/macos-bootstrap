@@ -210,10 +210,10 @@ make system-preferences   # keyboard + dock + finder + spotlight + security
 
 - **Homebrew**: macOS package manager
 - **ASDF**: Multi-language version manager
-  - Node.js: 18.20.0, 20.10.0
-  - Python: 3.10.0, 3.6.12
-  - Ruby: 2.6.5, 3.4.1
-  - Go: 1.15.8
+  - Node.js: 22.11.0 (default), 20.18.0, 18.20.0
+  - Python: 3.13.0 (default), 3.12.7, 3.11.10
+  - Ruby: 3.3.6 (default), 3.2.6
+  - Go: 1.23.4
 - **Zsh Plugins**:
   - zsh-syntax-highlighting
   - zsh-autosuggestions

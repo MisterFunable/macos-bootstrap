@@ -80,11 +80,11 @@ INSTALL_ASDF_PYTHON=true
 INSTALL_ASDF_RUBY=true
 INSTALL_ASDF_GOLANG=true
 
-# Version specifications
-NODEJS_VERSIONS=("20.10.0" "18.4.0" "18.3.0")
-PYTHON_VERSIONS=("3.10.0" "3.6.12")
-RUBY_VERSIONS=("2.6.5" "3.4.1")
-GOLANG_VERSIONS=("1.15.8")
+# Version specifications (latest first - will be set as global default)
+NODEJS_VERSIONS=("22.11.0" "20.18.0" "18.20.0")
+PYTHON_VERSIONS=("3.13.0" "3.12.7" "3.11.10")
+RUBY_VERSIONS=("3.3.6" "3.2.6")
+GOLANG_VERSIONS=("1.23.4")
 
 # ============================================================
 # KEYBOARD & MOUSE SETTINGS

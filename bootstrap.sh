@@ -367,26 +367,30 @@ if [ "$INSTALL_ASDF" = true ]; then
             done
         fi
 
-        local last_version="${@: -1}"
+        # Set first version (latest) as global if not already set or different
+        local latest_version="$1"
         local current_global
-        current_global=$(asdf global "$name" 2>/dev/null | awk '{print $2}' | head -1)
-        if [ "$current_global" != "$last_version" ]; then
-            asdf global "$name" "$last_version" 2>/dev/null || true
-            echo "  ✓ Set $name global version to $last_version"
+        current_global=$(asdf current "$name" 2>/dev/null | awk '{print $2}' | head -1)
+
+        if [ -z "$current_global" ] || [ "$current_global" = "No" ] || [ "$current_global" != "$latest_version" ]; then
+            asdf global "$name" "$latest_version" 2>/dev/null || true
+            echo "  ✓ Set $name global version to $latest_version"
+        else
+            echo "  ✓ $name global version already set to $current_global"
         fi
     }
 
     # Install language runtimes based on feature toggles
     if [ "$INSTALL_ASDF_NODEJS" = true ]; then
-        install_asdf_plugin nodejs https://github.com/asdf-vm/asdf-nodejs.git 20.10.0 18.4.0 18.3.0
+        install_asdf_plugin nodejs https://github.com/asdf-vm/asdf-nodejs.git 22.11.0 20.18.0 18.20.0
     fi
 
     if [ "$INSTALL_ASDF_PYTHON" = true ]; then
         ASDF_PYTHON_PATCH_URL="https://github.com/python/cpython/commit/8ea6353.patch?full_index=1"
-        install_asdf_plugin python https://github.com/asdf-community/asdf-python.git 3.10.0 3.6.12
+        install_asdf_plugin python https://github.com/asdf-community/asdf-python.git 3.13.0 3.12.7 3.11.10
 
         # Ensure 'python' points to 'python3' for all installed versions
-        for version in 3.10.0 3.6.12; do
+        for version in 3.13.0 3.12.7 3.11.10; do
             PYTHON_BIN="$HOME/.asdf/installs/python/$version/bin"
             if [ -d "$PYTHON_BIN" ]; then
                 ln -sf "$PYTHON_BIN/python3" "$PYTHON_BIN/python"
@@ -396,12 +400,12 @@ if [ "$INSTALL_ASDF" = true ]; then
     fi
 
     if [ "$INSTALL_ASDF_RUBY" = true ]; then
-        install_asdf_plugin ruby https://github.com/asdf-vm/asdf-ruby.git 2.6.5 3.4.1
+        install_asdf_plugin ruby https://github.com/asdf-vm/asdf-ruby.git 3.3.6 3.2.6
     fi
 
     if [ "$INSTALL_ASDF_GOLANG" = true ]; then
         ASDF_GOLANG_OVERWRITE_ARCH=amd64 # Needed for M1
-        install_asdf_plugin golang https://github.com/asdf-community/asdf-golang.git 1.15.8
+        install_asdf_plugin golang https://github.com/asdf-community/asdf-golang.git 1.23.4
     fi
 fi
 

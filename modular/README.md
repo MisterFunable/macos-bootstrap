@@ -155,9 +155,9 @@ MOUSE_SCALING=3.0      # Higher mouse acceleration
 ```
 
 ### Add More Node.js Versions
-Edit `config.sh`:
+Edit `config.sh` (first version will be set as global default):
 ```bash
-NODEJS_VERSIONS=("22.0.0" "20.10.0" "18.4.0" "16.20.0")
+NODEJS_VERSIONS=("22.11.0" "20.18.0" "18.20.0" "16.20.0")
 ```
 
 ### Use Your Own Brewfile
