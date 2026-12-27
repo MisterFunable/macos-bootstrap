@@ -31,6 +31,21 @@ download_config() {
   fi
 }
 
+# A Brewfile is Ruby code that Homebrew runs. It is saved under a private name,
+# because another account could put its own file at a fixed path in /tmp, and it
+# only runs when the download worked.
+install_brewfile() {
+  local url="$1"
+  local brewfile
+  brewfile="$(mktemp)"
+  if curl -fsSL "$url" -o "$brewfile" && [ -s "$brewfile" ]; then
+    brew bundle install --file="$brewfile" --quiet || echo "⚠️  Some Brewfile entries were not installed"
+  else
+    echo "⚠️  Could not download $url; no applications were installed"
+  fi
+  rm -f "$brewfile"
+}
+
 # Set up asdf 0.16 or later, which finds its tools through the shims folder.
 # The line goes in ~/.zprofile because ~/.zshrc is replaced by the custom one.
 setup_asdf_path() {

@@ -8,9 +8,7 @@ echo "📦 Installing applications..."
 # Download and install from Brewfile
 if [ -n "${BREWFILE_URL:-}" ]; then
     echo "Downloading Brewfile from ${BREWFILE_URL}..."
-    curl -fsSL "$BREWFILE_URL" > /tmp/Brewfile
-    brew bundle install --file=/tmp/Brewfile --quiet
-    rm -f /tmp/Brewfile
+    install_brewfile "$BREWFILE_URL"
 else
     echo "  ⚠️  BREWFILE_URL not set in config.sh"
 fi

@@ -536,9 +536,7 @@ fi
 if [ "$INSTALL_APPLICATIONS" = true ]; then
     echo ""
     echo "📦 Installing applications from Brewfile..."
-    curl -fsSL https://gist.githubusercontent.com/LucianoAdonis/43a43e5b80515abb828ceb1d3dca2258/raw -o /tmp/Brewfile
-    brew bundle install --file=/tmp/Brewfile --quiet
-    rm -f /tmp/Brewfile
+    install_brewfile https://gist.githubusercontent.com/LucianoAdonis/43a43e5b80515abb828ceb1d3dca2258/raw
 
     echo "Ensuring required apps are installed..."
     ensure_brew_cask rectangle
