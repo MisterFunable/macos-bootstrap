@@ -9,49 +9,12 @@ echo "🔧 Installing ASDF and language runtimes..."
 if ! command -v asdf >/dev/null 2>&1; then
     echo "Installing ASDF..."
     brew install asdf
-
-    # Add ASDF to shell
-    echo ". $(brew --prefix asdf)/libexec/asdf.sh" >> ~/.zshrc
-    source "$(brew --prefix asdf)/libexec/asdf.sh" 2>/dev/null || true
-
     echo "✅ ASDF installed"
 else
     echo "✅ ASDF already installed"
 fi
 
-# Helper function to install ASDF plugin and versions
-install_asdf_plugin() {
-    local name="$1"
-    local url="$2"
-    shift 2
-    local versions=("$@")
-
-    echo "• Installing $name plugin..."
-    if ! asdf plugin-list 2>/dev/null | grep -q "^$name$"; then
-        asdf plugin add "$name" "$url" 2>/dev/null || echo "  ⚠️  Plugin add failed, may already exist"
-    fi
-
-    for version in "${versions[@]}"; do
-        if ! asdf list "$name" 2>/dev/null | grep -q "^  $version$"; then
-            echo "  Installing $name $version..."
-            asdf install "$name" "$version" || echo "  ⚠️  Failed to install $name $version"
-        else
-            echo "  ✓ $name $version already installed"
-        fi
-    done
-
-    # Set first version (latest) as global if no global is set or if it's different
-    local latest_version="${versions[0]}"
-    local current_global
-    current_global=$(asdf current "$name" 2>/dev/null | awk '{print $2}' | head -1)
-
-    if [ -z "$current_global" ] || [ "$current_global" = "No" ] || [ "$current_global" != "$latest_version" ]; then
-        asdf global "$name" "$latest_version" 2>/dev/null || true
-        echo "  ✓ Set $name global version to $latest_version"
-    else
-        echo "  ✓ $name global version already set to $current_global"
-    fi
-}
+setup_asdf_path
 
 # Install Node.js
 if [ "${INSTALL_ASDF_NODEJS:-true}" = true ] && [ -n "${NODEJS_VERSIONS:-}" ]; then
@@ -60,7 +23,6 @@ fi
 
 # Install Python
 if [ "${INSTALL_ASDF_PYTHON:-true}" = true ] && [ -n "${PYTHON_VERSIONS:-}" ]; then
-    ASDF_PYTHON_PATCH_URL="https://github.com/python/cpython/commit/8ea6353.patch?full_index=1"
     install_asdf_plugin python https://github.com/asdf-community/asdf-python.git "${PYTHON_VERSIONS[@]}"
 
     # Link python to python3
@@ -80,7 +42,6 @@ fi
 
 # Install Golang
 if [ "${INSTALL_ASDF_GOLANG:-true}" = true ] && [ -n "${GOLANG_VERSIONS:-}" ]; then
-    ASDF_GOLANG_OVERWRITE_ARCH=amd64  # Needed for M1
     install_asdf_plugin golang https://github.com/asdf-community/asdf-golang.git "${GOLANG_VERSIONS[@]}"
 fi
 

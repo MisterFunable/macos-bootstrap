@@ -21,8 +21,12 @@ trap 'echo "❌ Error on line $LINENO. Exit code: $?"' ERR
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODULES_DIR="$SCRIPT_DIR/modules"
 
+# shellcheck source-path=SCRIPTDIR source=../helpers.sh
+source "$SCRIPT_DIR/../helpers.sh"
+
 # Load configuration
 if [ -f "$SCRIPT_DIR/config.sh" ]; then
+    # shellcheck source-path=SCRIPTDIR source=config.sh
     source "$SCRIPT_DIR/config.sh"
 else
     echo "❌ config.sh not found!"
@@ -74,6 +78,7 @@ run_module() {
     if [ -f "$module_file" ]; then
         echo ""
         echo "▶️  Running module: $module_name"
+        # shellcheck source=/dev/null
         source "$module_file"
     else
         echo "⚠️  Module not found: $module_name"
@@ -96,7 +101,7 @@ if [ $# -gt 0 ]; then
     fi
 
     # Run specific modules
-    echo "Running specific modules: $@"
+    echo "Running specific modules: $*"
     for module in "$@"; do
         run_module "$module"
     done

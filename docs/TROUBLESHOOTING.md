@@ -279,10 +279,10 @@ sudo xattr -rd com.apple.quarantine /Applications/AppName.app
 
 **Solution:**
 
-1. Add ASDF to shell:
+1. Add ASDF to shell (asdf 0.16 or later; remove any older `asdf.sh` line from `~/.zshrc`):
 ```bash
-echo -e "\n. $(brew --prefix asdf)/libexec/asdf.sh" >> ~/.zshrc
-source ~/.zshrc
+echo 'export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"' >> ~/.zprofile
+source ~/.zprofile
 ```
 
 2. Reshim ASDF:
@@ -298,8 +298,8 @@ asdf current
 
 4. Set global version:
 ```bash
-asdf global nodejs 20.10.0
-asdf global python 3.10.0
+asdf set -u nodejs 20.10.0
+asdf set -u python 3.10.0
 ```
 
 ---
@@ -342,9 +342,9 @@ asdf current
 
 2. Set global version:
 ```bash
-asdf global nodejs 20.10.0
-asdf global python 3.10.0
-asdf global ruby 3.4.1
+asdf set -u nodejs 20.10.0
+asdf set -u python 3.10.0
+asdf set -u ruby 3.4.1
 ```
 
 3. Or use project-specific `.tool-versions` file:

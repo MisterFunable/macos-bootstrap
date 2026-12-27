@@ -282,12 +282,12 @@ sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on
 brew install git wget curl jq
 
 # Homebrew Cask - GUI applications
-brew install --cask visual-studio-code docker rectangle
+brew install --cask visual-studio-code docker-desktop rectangle
 
 # ASDF - Language runtimes (multiple versions)
 asdf install nodejs 20.10.0
 asdf install nodejs 18.4.0
-asdf global nodejs 20.10.0
+asdf set -u nodejs 20.10.0
 ```
 
 ### 5. Git Configuration Strategy

@@ -6,9 +6,9 @@
 echo "🐳 Configuring Docker..."
 
 # Install Docker via Homebrew
-if ! brew list --cask 2>/dev/null | grep -q "^docker$"; then
+if ! brew list --cask 2>/dev/null | grep -q "^docker-desktop$"; then
     echo "Installing Docker..."
-    brew install --cask docker
+    brew install --cask docker-desktop
 else
     echo "✅ Docker already installed"
 fi
@@ -16,6 +16,8 @@ fi
 if command -v docker >/dev/null 2>&1 || [ -d "/Applications/Docker.app" ]; then
     # Create Docker config directory
     mkdir -p "$HOME/.docker"
+
+    backup_file "$HOME/.docker/daemon.json"
 
     # Create daemon.json with optimal settings
     cat > "$HOME/.docker/daemon.json" << EOF

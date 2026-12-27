@@ -17,6 +17,7 @@ Both versions accomplish the same goal: automate macOS system setup for develope
 
 ```
 bootstrap.sh                    # Main orchestrator with feature toggles at top
+helpers.sh                      # Functions shared by both versions (backups, downloads, asdf)
 macos-preferences.sh           # System preferences configuration with feature toggles
 ```
 

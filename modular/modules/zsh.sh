@@ -38,7 +38,8 @@ if [ "$INSTALL_ZSH_PLUGINS" = true ]; then
 
     install_plugin() {
         local url="$1"
-        local dir="$ZSH_CUSTOM_DIR/plugins/$(basename "$url" .git)"
+        local dir
+        dir="$ZSH_CUSTOM_DIR/plugins/$(basename "$url" .git)"
 
         if [ ! -d "$dir" ]; then
             echo "Installing $(basename "$url" .git)..."
@@ -56,6 +57,7 @@ fi
 # Apply custom .zshrc
 if [ "$APPLY_CUSTOM_ZSHRC" = true ] && [ -n "${ZSHRC_URL:-}" ]; then
     echo "Applying custom Zsh configuration from ${ZSHRC_URL}..."
-    curl -fsSL "$ZSHRC_URL" > ~/.zshrc
-    echo "✅ Custom .zshrc applied"
+    if download_config "$ZSHRC_URL" "$HOME/.zshrc"; then
+        echo "✅ Custom .zshrc applied"
+    fi
 fi

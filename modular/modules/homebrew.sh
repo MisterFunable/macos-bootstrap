@@ -10,6 +10,7 @@ if ! command -v brew >/dev/null 2>&1; then
     # Add Homebrew to PATH for Apple Silicon Macs
     if [[ $(uname -m) == 'arm64' ]]; then
         echo "Adding Homebrew to PATH for Apple Silicon..."
+        # shellcheck disable=SC2016 # expanded when the shell starts
         echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
         eval "$(/opt/homebrew/bin/brew shellenv)"
     fi

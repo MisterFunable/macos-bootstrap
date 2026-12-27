@@ -125,12 +125,15 @@ verify:
 # Testing targets
 test:
 	@echo "Testing scripts for syntax errors..."
-	@bash -n bootstrap.sh && echo "✅ bootstrap.sh syntax OK" || echo "❌ bootstrap.sh has syntax errors"
-	@bash -n macos-preferences.sh && echo "✅ macos-preferences.sh syntax OK" || echo "❌ macos-preferences.sh has syntax errors"
-	@bash -n modular/bootstrap-modular.sh && echo "✅ bootstrap-modular.sh syntax OK" || echo "❌ bootstrap-modular.sh has syntax errors"
-	@for module in modular/modules/*.sh; do \
-		bash -n "$$module" && echo "✅ $$(basename $$module) syntax OK" || echo "❌ $$(basename $$module) has syntax errors"; \
+	@for script in *.sh modular/*.sh modular/modules/*.sh; do \
+		bash -n "$$script" || exit 1; \
+		echo "✅ $$script syntax OK"; \
 	done
+	@if command -v shellcheck >/dev/null; then \
+		shellcheck -x -S warning *.sh modular/*.sh modular/modules/*.sh && echo "✅ shellcheck OK"; \
+	else \
+		echo "ℹ️  shellcheck not installed; skipped (brew install shellcheck)"; \
+	fi
 
 # Cleanup targets
 clean:

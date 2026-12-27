@@ -80,6 +80,7 @@ chmod +x bootstrap.sh macos-preferences.sh
 # Download scripts
 curl -O https://raw.githubusercontent.com/yourusername/macos-bootstrap/main/bootstrap.sh
 curl -O https://raw.githubusercontent.com/yourusername/macos-bootstrap/main/macos-preferences.sh
+curl -O https://raw.githubusercontent.com/yourusername/macos-bootstrap/main/helpers.sh
 
 # Make executable
 chmod +x bootstrap.sh macos-preferences.sh

@@ -79,6 +79,10 @@ echo "Enabled features:"
 echo ""
 
 # Helpers
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=helpers.sh
+source "$SCRIPT_DIR/helpers.sh"
+
 ensure_brew_cask() {
   local cask="$1"
   if ! brew list --cask 2>/dev/null | grep -q "^${cask}$"; then
@@ -143,6 +147,7 @@ if [ "$INSTALL_HOMEBREW" = true ]; then
         # Add Homebrew to PATH for Apple Silicon Macs
         if [[ $(uname -m) == 'arm64' ]]; then
             echo "Adding Homebrew to PATH for Apple Silicon..."
+            # shellcheck disable=SC2016 # expanded when the shell starts
             echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
             eval "$(/opt/homebrew/bin/brew shellenv)"
         fi
@@ -192,7 +197,8 @@ if [ "$INSTALL_ZSH_PLUGINS" = true ]; then
 
     install_zsh_plugin() {
         local url="$1"
-        local dir="$ZSH_CUSTOM_DIR/plugins/$(basename "$url" .git)"
+        local dir
+        dir="$ZSH_CUSTOM_DIR/plugins/$(basename "$url" .git)"
 
         if [ ! -d "$dir" ]; then
             echo "Installing $(basename "$url" .git)..."
@@ -217,7 +223,6 @@ fi
 # ============================================================
 
 if [ "$APPLY_MACOS_PREFERENCES" = true ]; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     if [ -f "$SCRIPT_DIR/macos-preferences.sh" ]; then
         echo ""
         echo "📦 Applying macOS preferences..."
@@ -258,13 +263,15 @@ if [ "$CONFIGURE_DOCKER" = true ]; then
 
     DOCKER_CONFIG_FILE="$HOME/.docker/daemon.json"
 
-    ensure_brew_cask docker
+    ensure_brew_cask docker-desktop
 
     if command -v docker >/dev/null 2>&1 || [ -d "/Applications/Docker.app" ]; then
     # Create Docker config directory if it doesn't exist
     mkdir -p "$HOME/.docker"
     
-    # Create or update daemon.json for optimal always-on app settings
+    backup_file "$DOCKER_CONFIG_FILE"
+
+    # Create daemon.json for optimal always-on app settings
     cat > "$DOCKER_CONFIG_FILE" << 'EOF'
 {
   "debug": false,
@@ -293,11 +300,8 @@ EOF
     echo "📝 To run n8n (or similar) as always-on service:"
     echo "   docker run -d --name n8n \\"
     echo "     --restart unless-stopped \\"
-    echo "     -p 5678:5678 \\"
-    echo "     -e N8N_BASIC_AUTH_ACTIVE=true \\"
-    echo "     -e N8N_BASIC_AUTH_USER=admin \\"
-    echo "     -e N8N_BASIC_AUTH_PASSWORD=password \\"
-    echo "     -v ~/.n8n:/home/node/.n8n \\"
+    echo "     -p 127.0.0.1:5678:5678 \\"
+    echo "     -v n8n_data:/home/node/.n8n \\"
     echo "     n8nio/n8n"
     echo ""
     echo "   Key Docker flags for always-on apps:"
@@ -313,7 +317,7 @@ EOF
             echo "✅ Docker Desktop will start on login"
         fi
     else
-        echo "ℹ️  Docker not found. Install with: brew install --cask docker"
+        echo "ℹ️  Docker not found. Install with: brew install --cask docker-desktop"
     fi
 fi
 
@@ -324,61 +328,12 @@ if [ "$INSTALL_ASDF" = true ]; then
     echo ""
     echo "🔧 Installing ASDF plugins and language versions..."
 
-    # Check if ASDF is installed
     if ! command -v asdf >/dev/null 2>&1; then
-    echo "⚠️  ASDF not found. Installing via Homebrew..."
-    brew install asdf
-    
-    # Add ASDF to shell
-    echo ". $(brew --prefix asdf)/libexec/asdf.sh" >> ~/.zshrc
-    source "$(brew --prefix asdf)/libexec/asdf.sh" 2>/dev/null || true
-    
+        echo "⚠️  ASDF not found. Installing via Homebrew..."
+        brew install asdf
         echo "✅ ASDF installed"
     fi
-
-    install_asdf_plugin() {
-        local name="$1"
-        local url="$2"
-        shift 2
-
-        echo "• Installing $name plugin..."
-        if ! asdf plugin-list 2>/dev/null | grep -q "^$name$"; then
-            asdf plugin add "$name" "$url" 2>/dev/null || echo "  ⚠️  Plugin add failed, may already exist"
-        fi
-
-        local all_versions_installed=true
-        for version in "$@"; do
-            if ! asdf list "$name" 2>/dev/null | grep -q "^  $version$"; then
-                all_versions_installed=false
-                break
-            fi
-        done
-
-        if [ "$all_versions_installed" = true ]; then
-            echo "  ✓ All $name versions already installed"
-        else
-            for version in "$@"; do
-                if ! asdf list "$name" 2>/dev/null | grep -q "^  $version$"; then
-                    echo "  Installing $name $version..."
-                    asdf install "$name" "$version" || echo "  ⚠️  Failed to install $name $version"
-                else
-                    echo "  ✓ $name $version already installed"
-                fi
-            done
-        fi
-
-        # Set first version (latest) as global if not already set or different
-        local latest_version="$1"
-        local current_global
-        current_global=$(asdf current "$name" 2>/dev/null | awk '{print $2}' | head -1)
-
-        if [ -z "$current_global" ] || [ "$current_global" = "No" ] || [ "$current_global" != "$latest_version" ]; then
-            asdf global "$name" "$latest_version" 2>/dev/null || true
-            echo "  ✓ Set $name global version to $latest_version"
-        else
-            echo "  ✓ $name global version already set to $current_global"
-        fi
-    }
+    setup_asdf_path
 
     # Install language runtimes based on feature toggles
     if [ "$INSTALL_ASDF_NODEJS" = true ]; then
@@ -386,7 +341,6 @@ if [ "$INSTALL_ASDF" = true ]; then
     fi
 
     if [ "$INSTALL_ASDF_PYTHON" = true ]; then
-        ASDF_PYTHON_PATCH_URL="https://github.com/python/cpython/commit/8ea6353.patch?full_index=1"
         install_asdf_plugin python https://github.com/asdf-community/asdf-python.git 3.13.0 3.12.7 3.11.10
 
         # Ensure 'python' points to 'python3' for all installed versions
@@ -404,7 +358,6 @@ if [ "$INSTALL_ASDF" = true ]; then
     fi
 
     if [ "$INSTALL_ASDF_GOLANG" = true ]; then
-        ASDF_GOLANG_OVERWRITE_ARCH=amd64 # Needed for M1
         install_asdf_plugin golang https://github.com/asdf-community/asdf-golang.git 1.23.4
     fi
 fi
@@ -572,8 +525,9 @@ fi
 if [ "$APPLY_CUSTOM_ZSHRC" = true ]; then
     echo ""
     echo "⚙️  Applying custom Zsh configuration..."
-    curl -fsSL https://gist.githubusercontent.com/LucianoAdonis/cce0307abc1385bc6cdc3671eb3f5821/raw > ~/.zshrc
-    echo "✅ Zsh configuration applied"
+    if download_config https://gist.githubusercontent.com/LucianoAdonis/cce0307abc1385bc6cdc3671eb3f5821/raw "$HOME/.zshrc"; then
+        echo "✅ Zsh configuration applied"
+    fi
 fi
 
 # ============================================================
@@ -582,13 +536,14 @@ fi
 if [ "$INSTALL_APPLICATIONS" = true ]; then
     echo ""
     echo "📦 Installing applications from Brewfile..."
-    curl -fsSL https://gist.githubusercontent.com/LucianoAdonis/43a43e5b80515abb828ceb1d3dca2258/raw > Brewfile
-    brew bundle install --quiet
+    curl -fsSL https://gist.githubusercontent.com/LucianoAdonis/43a43e5b80515abb828ceb1d3dca2258/raw -o /tmp/Brewfile
+    brew bundle install --file=/tmp/Brewfile --quiet
+    rm -f /tmp/Brewfile
 
     echo "Ensuring required apps are installed..."
     ensure_brew_cask rectangle
     ensure_brew_cask clipy
-    [ "$CONFIGURE_DOCKER" = true ] && ensure_brew_cask docker
+    [ "$CONFIGURE_DOCKER" = true ] && ensure_brew_cask docker-desktop
 
     if [ "$SETUP_LOGIN_ITEMS" = true ]; then
         echo "Ensuring apps start automatically on login..."
